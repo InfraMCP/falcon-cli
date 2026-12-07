@@ -19,6 +19,7 @@ falcon <command> <subcommand> [flags]
 | `falcon rtr` | Real Time Response (read-only triage) |
 | `falcon netscan` | Manage Network Vulnerability Assessment (NVA) resources |
 | `falcon fcs` | Manage Falcon Cloud Security resources |
+| `falcon aidr` | AI Detection and Response, formerly Guardian (read-only) |
 | `falcon aspm` | Application Security Posture Management (read-only) |
 | `falcon code-security` | Code Security SCM integration and inventory (read-only) |
 | `falcon cases` | Falcon case management (list/get read; create/update/comment/assign/evidence gated) |
@@ -116,11 +117,45 @@ Without the Real Time Response scope, `rtr sessions list` returns
 | `fcs cloud-groups list\|get\|create\|update\|delete` | Manage cloud groups (full CRUD with selectors) |
 | `fcs doctor` | Check which command groups your API scopes allow (FCS, ASPM, Code Security, Cases) |
 
+## AI Detection and Response (`aidr`, alias `guardian`)
+
+CrowdStrike is renaming Guardian to AIDR. All commands are read-only and need
+the "Aidr Events: Read" scope. They show the AI coding agents on your hosts.
+
+`--time-range` is a look-back window such as `24h` or `7d`. It is not FQL.
+Most commands allow up to 90d. Commands marked LogScale allow up to 7d and
+default to 2h. Every command takes `--limit`, `--offset`, `--output`,
+`--columns` and `--grep`. `list` commands that return IDs fetch the detail for
+you. Use `--output json` to see every field.
+
+| Subcommand | Description |
+|------------|-------------|
+| `aidr agents list / get --ids / aggregate` | Agents, and counts by product |
+| `aidr installations list / get --ids` | Agent installations |
+| `aidr os-users list / get --aid --username` | OS users who run agents |
+| `aidr sessions list / get --ids / aggregate / activity --ids` | Sessions |
+| `aidr sessions process-tree / file-events / network-events --id <session>` | What one session did |
+| `aidr sessions classified-file-access --id <pid:aid:process>` | Classified file access by one process |
+| `aidr executions list / get --id <session>` | Executions with model and tokens (LogScale) |
+| `aidr detections list / aggregate` | AIDR detections, and max score per agent |
+| `aidr tools list / get --ids / aggregate` | Tool inventory |
+| `aidr tool-usage list / aggregate` | Tool invocations (LogScale) |
+| `aidr skills list / get --ids / aggregate` | Skill inventory |
+| `aidr skill-usage list / aggregate` | Skill invocations (LogScale) |
+| `aidr models list / get --ids` | AI model names |
+| `aidr mcp-servers list` | MCP server names |
+| `aidr prompts list` | Prompts (LogScale) |
+
+AIDR alerts also show in the normal detections list:
+`falcon detections list --filter "product:'aidr'"`.
+
 ## Application Security Posture Management (`aspm`)
 
 | Subcommand | Description | Scope |
 |------------|-------------|-------|
+| `aspm applications list` | ASPM applications with their gCRNs and vulnerability counts | Cloud Security API Assets: Read |
 | `aspm findings list --type <t> --gcrn <gcrn>` | Application-security findings for one application | Cloud Security API Assets: Read |
+| `aspm findings summary` | Vulnerability counts across all applications, by severity | Cloud Security API Assets: Read |
 | `aspm integrations list` | Configured ASPM integrations | ASPM Read-Only: Read |
 | `aspm integration-types list` | Available integration types and their IDs | ASPM Admin: Read |
 | `aspm services violation-types` | Violation categories and types | ASPM Read-Only: Read |
@@ -129,6 +164,12 @@ Without the Real Time Response scope, `rtr sessions list` returns
 `aspm findings list` **requires** `--type` (e.g. `vulnerabilities`, `packages`,
 `datastore_access`) and `--gcrn` (or `--crn`): findings are scoped to one
 application and the API rejects an unscoped list.
+
+ASPM has no route that lists applications. `aspm applications list` reads them
+from the Cloud Security asset inventory (`service:'ASPM'`). The gCRN it shows
+is the value to pass to `--gcrn`. `aspm findings summary` adds up the counts
+ASPM keeps on each application. It reads at most `--max-apps` applications
+(default 500), two API calls per 100 applications.
 
 ## Code Security (`code-security`, alias `codesec`)
 
