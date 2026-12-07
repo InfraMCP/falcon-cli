@@ -24,6 +24,7 @@ import (
 	"fmt"
 
 	"github.com/crowdstrike/falcon-cli/internal/version"
+	"github.com/crowdstrike/falcon-cli/pkg/cmd/aidr"
 	"github.com/crowdstrike/falcon-cli/pkg/cmd/aspm"
 	"github.com/crowdstrike/falcon-cli/pkg/cmd/auth"
 	"github.com/crowdstrike/falcon-cli/pkg/cmd/cases"
@@ -103,6 +104,7 @@ func NewCmdRoot(f *factory.Factory, _ string) *cobra.Command {
 	cmd.AddCommand(spotlight.NewSpotlightCmd(f))
 	cmd.AddCommand(rtr.NewRTRCmd(f))
 	cmd.AddCommand(netscan.NewNetscanCmd(f))
+	cmd.AddCommand(aidr.NewAIDRCmd(f))
 	cmd.AddCommand(aspm.NewASPMCmd(f))
 	cmd.AddCommand(codesecurity.NewCodeSecurityCmd(f))
 	cmd.AddCommand(cases.NewCasesCmd(f))
