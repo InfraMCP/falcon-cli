@@ -68,6 +68,7 @@ func NewCmdFindings(f *factory.Factory) *cobra.Command {
 	}
 
 	cmd.AddCommand(NewCmdFindingsList(f))
+	cmd.AddCommand(NewCmdFindingsSummary(f))
 	return cmd
 }
 

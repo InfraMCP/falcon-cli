@@ -44,6 +44,10 @@ func NewASPMCmd(f *factory.Factory) *cobra.Command {
             # Application-security findings (vulnerabilities for one application)
             falcon aspm findings list --type vulnerabilities --gcrn <gcrn> --filter "severity:'HIGH'"
 
+            # Find application gCRNs, then read one application's findings
+            falcon aspm applications list --limit 20
+            falcon aspm findings summary
+
             # Configured integrations and the available integration types
             falcon aspm integrations list
             falcon aspm integration-types list
@@ -53,6 +57,7 @@ func NewASPMCmd(f *factory.Factory) *cobra.Command {
         `),
 	}
 
+	cmd.AddCommand(NewCmdApplications(f))
 	cmd.AddCommand(NewCmdFindings(f))
 	cmd.AddCommand(NewCmdIntegrations(f))
 	cmd.AddCommand(NewCmdIntegrationTypes(f))
